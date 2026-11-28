@@ -53,6 +53,24 @@ To use an existing project instead, set `PROJECT_ID`. To remove everything, dele
 
 To serve another mailbox, deploy again with a different `SERVICE` name (default `postern`).
 
+### Auto-deploy on push to main
+
+Run `./deploy.sh` once first to create the project, secrets, Artifact Registry repository, and Cloud Run service. `.github/workflows/deploy.yml` runs typecheck, tests, and build on pushes and pull requests to `main`, and deploys to Cloud Run on pushes to `main` (and manual runs) using Workload Identity Federation, preserving existing environment variables, secrets, and service settings.
+
+Configure these GitHub repository **secrets**:
+
+- `GCP_PROJECT_ID`: Google Cloud project ID
+- `GCP_WORKLOAD_IDENTITY_PROVIDER`: full Workload Identity Provider resource name
+- `GCP_SERVICE_ACCOUNT`: deployer service account email
+
+Configure these GitHub repository **variables**:
+
+- `CLOUD_RUN_SERVICE`: Cloud Run service name (e.g., `postern`; required to enable deploy)
+- `GCP_REGION`: Cloud Run and Artifact Registry region (optional, default `us-central1`)
+- `ARTIFACT_REGISTRY_REPO`: Artifact Registry Docker repository (optional, default `cloud-run-source-deploy`)
+
+Enable `sts.googleapis.com` and grant the deployer service account `roles/run.developer`, `roles/artifactregistry.writer` on the Artifact Registry repository, and `roles/iam.serviceAccountUser` on the runtime service account (`<service>@<project>.iam.gserviceaccount.com`), with `roles/iam.workloadIdentityUser` and your OIDC provider condition restricted to `refs/heads/main`.
+
 ## Connect Grok Bot
 
 Copy the header value (`Bearer ` plus the token) to your clipboard:

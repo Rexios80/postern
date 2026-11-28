@@ -2,3 +2,7 @@ node_modules
 dist
 .env
 .git
+.github
+.project-*
+test
+gha-creds-*.json
